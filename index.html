@@ -202,6 +202,25 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 		</div>
 
 		<footer id="footer">
+<div style="text-align:center;font-size:13px;opacity:.3"><span id="hits"></span><br>Visits are counted by approximate location.</div>
+<script>
+// Page-hit counter. Set URL to the Apps Script /exec link, SITE to the site name.
+(function () {
+  var URL_ = 'https://script.google.com/macros/s/AKfycbyVxdZqFOh6tLoKCqQqyhtP7cnXv8yM1IHKLEr5xte4lDXZb4U2zvaBDGWTped9XrDcAQ/exec', SITE = 'wheelieops', out = document.getElementById('hits');
+  // GeoJS sees the visitor's IP to work out the place; only the place is sent on.
+  var stop = new AbortController(); setTimeout(function () { stop.abort(); }, 3000);
+  fetch('https://get.geojs.io/v1/ip/geo.json', { signal: stop.signal })
+    .then(function (r) { return r.json(); })
+    .then(function (g) { return [g.city, g.region, g.country].filter(Boolean).join(', '); })
+    .catch(function () { return 'Unknown'; })
+    .then(function (place) {
+      return fetch(URL_ + '?site=' + SITE + '&place=' + encodeURIComponent(place || 'Unknown'));
+    })
+    .then(function (r) { return r.json(); })
+    .then(function (d) { if (out && d.count) out.textContent = d.count; })
+    .catch(function () {});
+})();
+</script>
 			<div class="submini2">
 				<p class="copyright"> Thanks to: Barclay, Wulchin</p>
 			</div>
