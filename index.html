@@ -211,10 +211,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   var stop = new AbortController(); setTimeout(function () { stop.abort(); }, 3000);
   fetch('https://get.geojs.io/v1/ip/geo.json', { signal: stop.signal })
     .then(function (r) { return r.json(); })
-    .then(function (g) { return [g.city, g.region, g.country].filter(Boolean).join(', '); })
-    .catch(function () { return 'Unknown'; })
-    .then(function (place) {
-      return fetch(URL_ + '?site=' + SITE + '&place=' + encodeURIComponent(place || 'Unknown'));
+    .then(function (g) {
+      var a = Math.round(parseFloat(g.latitude)), o = Math.round(parseFloat(g.longitude));
+      return { place: [g.city, g.region, g.country].filter(Boolean).join(', '), ll: isNaN(a) || isNaN(o) ? '' : a + ',' + o };
+    })
+    .catch(function () { return { place: '', ll: '' }; })
+    .then(function (g) {
+      return fetch(URL_ + '?site=' + SITE + '&place=' + encodeURIComponent(g.place || 'Unknown') + '&ll=' + g.ll);
     })
     .then(function (r) { return r.json(); })
     .then(function (d) { if (out && d.count) out.textContent = d.count; })
